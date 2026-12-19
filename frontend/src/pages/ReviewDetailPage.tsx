@@ -144,7 +144,7 @@ export default function ReviewDetailPage() {
 
       {isPending && (
         <div className="alert alert-warning">
-          The review is in progress. This page refreshes automatically every few seconds while DevSentry fetches
+          The review is in progress. This page refreshes automatically every few seconds while SyntaxGuard fetches
           the diff from GitHub and runs the rule engine{review.triggerSource === 'MANUAL' ? '' : ' (triggered by a webhook)'}.
         </div>
       )}

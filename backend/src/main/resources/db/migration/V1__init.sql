@@ -1,4 +1,4 @@
--- DevSentry initial schema
+-- SyntaxGuard initial schema
 
 CREATE TABLE users (
     id                  UUID PRIMARY KEY,

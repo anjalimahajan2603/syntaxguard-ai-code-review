@@ -21,7 +21,7 @@ export default function AuthCallbackPage() {
     <div className="auth-page">
       <div className="auth-card">
         <h1>Signing you in…</h1>
-        <p className="muted">Finishing GitHub authentication and loading your DevSentry session.</p>
+        <p className="muted">Finishing GitHub authentication and loading your SyntaxGuard session.</p>
       </div>
     </div>
   );

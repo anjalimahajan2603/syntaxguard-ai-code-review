@@ -55,20 +55,21 @@ export default function LoginPage() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="brand brand-lg">
-          <span className="brand-mark">DS</span>
-          DevSentry
+          <span className="brand-mark">SG</span>
+          SyntaxGuard
         </div>
-        <h1>AI-assisted pull request reviews</h1>
+        <h1>AI-powered code review for GitHub pull requests</h1>
         <p className="muted">
-          Sign in with GitHub to connect repositories. DevSentry analyses pull request diffs with
-          deterministic security and quality rules, plus an optional AI reviewer.
+          Sign in with GitHub to connect repositories. SyntaxGuard catches bugs, code smells and
+          refactoring opportunities with structured severity levels and file/line references, using
+          deterministic rules plus an optional AI reviewer — including Java and Spring Boot best practices.
         </p>
         {(callbackError || error) && <div className="alert alert-error">{error || callbackError}</div>}
         <button type="button" className="btn btn-primary btn-block github-btn" onClick={startGithubLogin} disabled={busy}>
           {busy ? 'Redirecting to GitHub…' : 'Continue with GitHub'}
         </button>
         <p className="muted small">
-          DevSentry requests <code>repo</code> and <code>read:user</code> scopes so it can read pull request
+          SyntaxGuard requests <code>repo</code> and <code>read:user</code> scopes so it can read pull request
           diffs and register webhooks on repositories you choose to connect.
         </p>
       </div>

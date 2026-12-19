@@ -11,6 +11,6 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
 USER app
-COPY --from=build /app/target/devsentry-backend-*.jar app.jar
+COPY --from=build /app/target/syntaxguard-backend-*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

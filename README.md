@@ -1,6 +1,6 @@
-# DevSentry — AI-Assisted Pull Request Code Review Platform
+# SyntaxGuard — AI-Powered Code Review Tool
 
-DevSentry is a full-stack developer-tooling project that reviews GitHub pull requests. Users sign in with GitHub, connect repositories, and DevSentry fetches the pull request diff and analyses the added lines with a **deterministic rule engine** (security, bug-risk and maintainability rules), an **optional AI reviewer** (any OpenAI-compatible chat-completions endpoint), and a transparent **review score**. Reviews are triggered manually from the UI or automatically by **signed GitHub webhooks**.
+SyntaxGuard is an AI-powered code review tool for GitHub pull requests, built to catch **bugs, code smells and refactoring opportunities** before merge and report each one with a **structured severity level** and a **file/line reference**. Users sign in with GitHub, connect repositories, and SyntaxGuard fetches the pull request diff and analyses the added lines with a **deterministic rule engine** (security, bug-risk and maintainability rules), an **optional AI reviewer** (any OpenAI-compatible chat-completions endpoint), and a transparent **review score**. Reviews are triggered manually from the UI or automatically by **signed GitHub webhooks**.
 
 > Status: this repository is an MVP scaffold. The backend, frontend, database schema and Docker setup are implemented and wired together; see [Project Status / Roadmap](#project-status--roadmap) for what is done and what comes next.
 
@@ -8,13 +8,27 @@ DevSentry is a full-stack developer-tooling project that reviews GitHub pull req
 
 ## Overview
 
-- **GitHub OAuth sign-in** — stateless OAuth `state` (short-lived signed JWT), authorization-code exchange, GitHub profile upsert and a DevSentry JWT session.
+- **GitHub OAuth sign-in** — stateless OAuth `state` (short-lived signed JWT), authorization-code exchange, GitHub profile upsert and a SyntaxGuard JWT session.
 - **Repository connections** — browse the repositories the GitHub token can access, connect one (metadata persisted, webhook registered when configured) or disconnect it (webhook removed, history kept).
 - **Review pipeline** — `ReviewTriggerService` resolves the pull request from GitHub, deduplicates by `(repository, prNumber, headSha)`, stores a `PENDING` review and dispatches `ReviewRunner` on a bounded async executor.
 - **Rule engine** — dependency-free static analysis over the added lines of a unified diff: hard-coded secrets, dynamic code execution, SQL string concatenation, weak crypto, swallowed exceptions, debug output, unresolved TODOs, large pull requests and missing test changes.
 - **Optional AI pass** — when `AI_REVIEW_ENABLED=true` and an API key is provided, the diff is sent to an OpenAI-compatible endpoint and returned findings are merged with rule findings. Any failure degrades gracefully to rule-only results.
 - **Scoring & dashboard** — findings carry a severity that subtracts from 100; the dashboard aggregates review counts, average score, findings by severity/source and recent reviews.
 - **Webhooks** — `POST /api/webhooks/github` verifies the `X-Hub-Signature-256` HMAC before accepting `pull_request` events (`opened`, `synchronize`, `reopened`).
+
+---
+
+## What SyntaxGuard catches
+
+| Review focus | Examples detected | Structured output |
+| --- | --- | --- |
+| **Bugs and bug risk** | Swallowed exceptions, SQL injection through string concatenation, dynamic code execution (`eval`, `exec`, `Runtime.exec`), source changes with no tests | `ruleId`, category, `severity`, `filePath`, `lineNumber`, description, suggestion |
+| **Code smells** | Debug prints left in code, unresolved `TODO`/`FIXME`/`HACK` markers, oversized pull requests, weak cryptographic primitives, hard-coded credentials | Same finding schema, ordered by severity in the review detail |
+| **Refactoring suggestions** | Every finding carries a concrete next step: prepared statements/JPA parameters, structured logging, specific exceptions, stronger hashing/encryption, smaller PRs, adding tests | `suggestion` field shown next to the file/line reference |
+
+**Severity model:** `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`. Every line-level finding points to the **new-file line number** parsed from the unified diff hunk header, so a reviewer can jump straight to the offending change.
+
+**Java / Spring Boot review lens:** the rule set and suggestions target common Java/Spring Boot issues — SQL built by concatenation → prepared statements or JPA parameter binding; `Runtime.getRuntime().exec(...)` → safe APIs; `System.out.println`/`printStackTrace` → SLF4J structured logging; empty `catch` blocks → log or rethrow a domain exception; weak crypto → bcrypt/argon2 for passwords, AES-GCM for symmetric encryption; hard-coded secrets → environment variables or a secrets manager.
 
 ---
 
@@ -77,7 +91,7 @@ Start at 100 and subtract per finding severity: `CRITICAL -25`, `HIGH -15`, `MED
 
 | Feature | How it is implemented |
 | --- | --- |
-| **GitHub OAuth** | `GitHubOAuthService` builds the authorize URL with a signed, expiring `state` token (`JwtService.generateStateToken`) and validates it on callback. The callback exchanges the code, upserts the GitHub user and redirects to the frontend with a DevSentry JWT. |
+| **GitHub OAuth** | `GitHubOAuthService` builds the authorize URL with a signed, expiring `state` token (`JwtService.generateStateToken`) and validates it on callback. The callback exchanges the code, upserts the GitHub user and redirects to the frontend with a SyntaxGuard JWT. |
 | **GitHub integration** | `GitHubApiClient` (Spring `RestClient`) wraps token exchange, user profile, repository listing, open pull requests, diff retrieval and webhook create/delete. Upstream errors are mapped to HTTP 502 with helpful messages. |
 | **Webhook security** | `WebhookService` computes HMAC-SHA256 over the raw request body and compares it with `X-Hub-Signature-256` using a constant-time comparison. Missing `GITHUB_WEBHOOK_SECRET` → 503; bad signature → 401. Supports `ping` and filters `pull_request` actions. |
 | **Async review pipeline** | `@Async("reviewExecutor")` with a bounded `ThreadPoolTaskExecutor`; triggers return `202 Accepted` immediately. Review state transitions are persisted (`PENDING` → `COMPLETED` / `FAILED`). |
@@ -120,12 +134,12 @@ Start at 100 and subtract per finding severity: `CRITICAL -25`, `HIGH -15`, `MED
 ## Project Structure
 
 ```
-devsentry-ai-code-review/
+syntaxguard-ai-code-review/
 ├── backend/
 │   ├── pom.xml
 │   ├── Dockerfile
 │   └── src/
-│       ├── main/java/com/devsentry/review/
+│       ├── main/java/com/syntaxguard/review/
 │       │   ├── config/        AppProperties, AsyncConfig, SecurityConfig
 │       │   ├── domain/        AppUser, RepositoryConnection, PullRequestReview, ReviewFinding, enums
 │       │   ├── dto/           request/response records with Bean Validation
@@ -178,8 +192,8 @@ cp .env.example .env
 When running the backend on your host (outside Docker), export the datasource and app variables (`.env` is read by Docker Compose, not by Spring Boot directly):
 
 ```bash
-export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/devsentry
-export SPRING_DATASOURCE_USERNAME=devsentry
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/syntaxguard
+export SPRING_DATASOURCE_USERNAME=syntaxguard
 export SPRING_DATASOURCE_PASSWORD=<same as POSTGRES_PASSWORD>
 export JWT_SECRET=<same as in .env>
 export GITHUB_CLIENT_ID=<from GitHub OAuth App>
@@ -297,8 +311,8 @@ All configuration is environment-driven (see `.env.example` and `backend/src/mai
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | yes (password) | `devsentry` / `devsentry` / — | Database credentials (Compose) |
-| `SPRING_DATASOURCE_URL` / `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | local runs | `jdbc:postgresql://localhost:5432/devsentry` / `devsentry` / — | Datasource overrides |
+| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | yes (password) | `syntaxguard` / `syntaxguard` / — | Database credentials (Compose) |
+| `SPRING_DATASOURCE_URL` / `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | local runs | `jdbc:postgresql://localhost:5432/syntaxguard` / `syntaxguard` / — | Datasource overrides |
 | `JWT_SECRET` | yes | — | HS256 key, at least 32 bytes |
 | `JWT_EXPIRATION_MS` | no | `86400000` | Session token lifetime (24 h) |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | yes | — | GitHub OAuth App credentials |
@@ -335,7 +349,7 @@ All configuration is environment-driven (see `.env.example` and `backend/src/mai
 - [x] Docker Compose stack (PostgreSQL, backend, nginx-served frontend) and `.env.example`
 - [x] Backend unit tests for the rule engine and scoring (`ReviewRuleEngineTest`)
 - [x] Frontend production build verified (`tsc --noEmit && vite build`)
-- [ ] **Not verified in this environment:** no Java/Maven/Docker runtime was available when the scaffold was generated, so `mvn test`, the Docker builds and a live end-to-end run against GitHub have not been executed here. Run the commands above on a machine with the prerequisites and fix anything the first build surfaces.
+- [ ] **Not verified in this environment:** Docker image builds and a live end-to-end run against GitHub have not been executed here. Verified locally: `mvn package` (9 rule-engine tests pass) and `npm run build` (`tsc --noEmit && vite build`).
 
 ### Planned / Next
 

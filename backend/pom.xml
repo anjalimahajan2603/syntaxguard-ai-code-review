@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.devsentry</groupId>
-    <artifactId>devsentry-backend</artifactId>
+    <groupId>com.syntaxguard</groupId>
+    <artifactId>syntaxguard-backend</artifactId>
     <version>0.1.0</version>
-    <name>devsentry-backend</name>
-    <description>DevSentry - AI-powered GitHub pull request code review platform</description>
+    <name>syntaxguard-backend</name>
+    <description>SyntaxGuard - AI-powered GitHub pull request code review platform</description>
 
     <properties>
         <java.version>21</java.version>

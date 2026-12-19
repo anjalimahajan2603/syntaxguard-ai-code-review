@@ -14,8 +14,8 @@ export default function Layout() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">DS</span>
-          DevSentry
+          <span className="brand-mark">SG</span>
+          SyntaxGuard
         </div>
         <nav className="nav">
           <NavLink to="/" end>
@@ -36,7 +36,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="footer muted">
-        DevSentry · rule-based static checks + optional AI review on GitHub pull requests
+        SyntaxGuard · bugs, code smells and refactoring suggestions with severity levels and line references
       </footer>
     </div>
   );

@@ -67,7 +67,7 @@ export default function RepositoriesPage() {
   };
 
   const disconnect = async (repo: RepositoryConnection) => {
-    if (!window.confirm(`Disconnect ${repo.fullName}? DevSentry will stop receiving webhook events for it.`)) {
+    if (!window.confirm(`Disconnect ${repo.fullName}? SyntaxGuard will stop receiving webhook events for it.`)) {
       return;
     }
     setBusyKey(`disconnect-${repo.id}`);

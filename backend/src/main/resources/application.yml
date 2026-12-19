@@ -3,10 +3,10 @@ server:
 
 spring:
   application:
-    name: devsentry-ai-code-review
+    name: syntaxguard-ai-code-review
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/devsentry}
-    username: ${SPRING_DATASOURCE_USERNAME:devsentry}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/syntaxguard}
+    username: ${SPRING_DATASOURCE_USERNAME:syntaxguard}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
   jpa:
@@ -61,4 +61,4 @@ app:
 
 logging:
   level:
-    com.devsentry.review: INFO
+    com.syntaxguard.review: INFO

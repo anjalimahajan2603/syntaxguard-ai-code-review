@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const TOKEN_KEY = 'devsentry_token';
+export const TOKEN_KEY = 'syntaxguard_token';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
